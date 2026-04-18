@@ -1,4 +1,3 @@
-from io import BytesIO
 from datetime import datetime
 
 import matplotlib.pyplot as plt
@@ -9,7 +8,7 @@ from fpdf import FPDF
 
 st.set_page_config(
     page_title="CloudCost GreenOps Dashboard",
-    page_icon="☁️",
+    page_icon="🌳",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -87,19 +86,22 @@ def inject_professional_css():
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
         :root {
-            --bg: #f4f7fb;
-            --panel: #ffffff;
-            --panel-2: #f8fafc;
-            --text: #0f172a;
-            --muted: #475569;
-            --line: #dbe3ee;
-            --primary: #0f766e;
-            --primary-2: #0b5d57;
-            --accent: #2563eb;
-            --success: #15803d;
-            --warning: #b45309;
-            --danger: #b91c1c;
-            --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            --bg: #ecf5ef;
+            --surface: #ffffff;
+            --surface-soft: #f7fbf8;
+            --sidebar: #123b2b;
+            --sidebar-2: #0f3325;
+            --primary: #1f7a4d;
+            --primary-2: #2d9b63;
+            --primary-3: #87c7a4;
+            --text: #10281e;
+            --muted: #567164;
+            --line: #d8e6dd;
+            --line-2: #c8dad0;
+            --success-bg: #edf8f1;
+            --info-bg: #eef7f0;
+            --warn-bg: #fff6e7;
+            --shadow: 0 14px 30px rgba(16, 40, 30, 0.08);
         }
 
         html, body, [class*="css"] {
@@ -107,272 +109,365 @@ def inject_professional_css():
         }
 
         .stApp {
-            background:
-                radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 22%),
-                radial-gradient(circle at left top, rgba(15, 118, 110, 0.08), transparent 28%),
-                linear-gradient(180deg, #f8fbff 0%, #f4f7fb 100%);
+            background: var(--bg);
             color: var(--text);
         }
 
         .block-container {
-            max-width: 1380px;
-            padding-top: 1.2rem;
+            max-width: 1400px;
+            padding-top: 1.45rem;
             padding-bottom: 2rem;
+            padding-left: 1.4rem;
+            padding-right: 1.4rem;
         }
 
         section[data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #0f172a 0%, #111827 100%);
-            border-right: 1px solid rgba(255,255,255,0.07);
+            background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-2) 100%);
+            border-right: 1px solid rgba(255,255,255,0.06);
         }
 
         section[data-testid="stSidebar"] * {
-            color: #e5eefc !important;
+            color: #f5fff8 !important;
         }
 
-        section[data-testid="stSidebar"] .stSlider label,
-        section[data-testid="stSidebar"] .stSelectbox label,
-        section[data-testid="stSidebar"] .stMarkdown,
-        section[data-testid="stSidebar"] .stCaption {
-            color: #d7e3f5 !important;
-        }
-
-        div[data-baseweb="select"] > div,
-        div[data-baseweb="input"] > div {
-            background: #ffffff !important;
-            color: #0f172a !important;
-            border: 1px solid #dbe3ee !important;
-        }
-
-        .stSlider [data-testid="stTickBarMin"],
-        .stSlider [data-testid="stTickBarMax"] {
-            background: rgba(148, 163, 184, 0.25) !important;
-        }
-
-        .stTabs [data-baseweb="tab-list"] {
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        .stTabs [data-baseweb="tab"] {
-            background: #eaf0f7;
-            color: #1e293b;
-            border-radius: 999px;
-            padding: 10px 18px;
-            font-weight: 600;
-            border: 1px solid #d7e2ef;
-        }
-
-        .stTabs [aria-selected="true"] {
-            background: linear-gradient(135deg, #0f766e 0%, #0b5d57 100%);
+        section[data-testid="stSidebar"] .stMarkdown h2,
+        section[data-testid="stSidebar"] .stMarkdown h3,
+        section[data-testid="stSidebar"] label {
             color: #ffffff !important;
-            border-color: transparent;
+            font-weight: 700 !important;
+        }
+
+        section[data-testid="stSidebar"] div[data-baseweb="select"] > div {
+            min-height: 48px !important;
+            background: #1c5a3f !important;
+            border: 1px solid #2e7a58 !important;
+            border-radius: 16px !important;
+            color: #ffffff !important;
+            box-shadow: none !important;
+        }
+
+        section[data-testid="stSidebar"] div[data-baseweb="select"] span {
+            color: #ffffff !important;
+            font-weight: 600 !important;
+        }
+
+        section[data-testid="stSidebar"] div[data-baseweb="select"] svg {
+            fill: #dff7e7 !important;
+            color: #dff7e7 !important;
+        }
+
+        section[data-testid="stSidebar"] .stSlider [data-testid="stThumbValue"] {
+            color: white !important;
+        }
+
+        section[data-testid="stSidebar"] .stSlider div[role="slider"] {
+            background-color: #ffffff !important;
+            border: 2px solid #2d9b63 !important;
+        }
+
+        section[data-testid="stSidebar"] .stSlider [data-testid="stTickBarMin"] {
+            background: #dff7e7 !important;
+        }
+
+        section[data-testid="stSidebar"] .stSlider [data-testid="stTickBarMax"] {
+            background: rgba(255,255,255,0.18) !important;
         }
 
         .hero {
-            background: linear-gradient(135deg, rgba(15,118,110,0.08), rgba(37,99,235,0.08)), #ffffff;
-            border: 1px solid var(--line);
-            border-radius: 28px;
-            padding: 34px 34px 28px 34px;
-            box-shadow: var(--shadow);
-            margin-bottom: 18px;
+            background: linear-gradient(135deg, #17553b 0%, #1f7a4d 54%, #2d9b63 100%);
+            border-radius: 30px;
+            padding: 38px 38px 34px 38px;
+            margin-bottom: 24px;
+            box-shadow: 0 20px 42px rgba(18, 59, 43, 0.16);
         }
 
         .hero-grid {
             display: grid;
-            grid-template-columns: 1.3fr 0.9fr;
-            gap: 18px;
-            align-items: center;
+            grid-template-columns: 1.35fr 0.9fr;
+            gap: 24px;
+            align-items: stretch;
         }
 
         .eyebrow {
-            display: inline-block;
-            padding: 8px 12px;
+            display: inline-flex;
+            align-items: center;
+            padding: 9px 14px;
             border-radius: 999px;
-            background: #ecfeff;
-            color: #0f766e;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: #ffffff !important;
             font-size: 0.82rem;
             font-weight: 700;
-            letter-spacing: 0.02em;
-            border: 1px solid rgba(15,118,110,0.14);
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
 
         .hero h1 {
-            color: #0f172a !important;
-            font-size: 2.65rem;
-            line-height: 1.08;
-            margin-bottom: 0.65rem;
+            color: #ffffff !important;
+            font-size: clamp(2.25rem, 2.05rem + 1vw, 3.3rem);
+            line-height: 1.18;
+            margin: 0 0 0.85rem 0;
             font-weight: 800;
             letter-spacing: -0.03em;
+            overflow-wrap: anywhere;
         }
 
         .hero p {
-            color: #475569 !important;
-            font-size: 1rem;
-            line-height: 1.75;
-            max-width: 820px;
-            margin-bottom: 0.85rem;
+            color: rgba(255,255,255,0.93) !important;
+            font-size: 1.02rem;
+            line-height: 1.8;
+            margin: 0;
+            max-width: 860px;
         }
 
         .hero-side {
-            background: linear-gradient(180deg, #0f172a 0%, #172554 100%);
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.12);
             border-radius: 24px;
             padding: 22px;
-            color: #f8fafc !important;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+            backdrop-filter: blur(6px);
         }
 
-        .hero-side h3, .hero-side p, .hero-side li, .hero-side div {
-            color: #f8fafc !important;
+        .hero-side h3 {
+            color: #ffffff !important;
+            margin: 0 0 12px 0;
+            font-size: 1.08rem;
+            font-weight: 800;
         }
 
-        .hero-list {
+        .hero-side ul {
             margin: 0;
             padding-left: 18px;
         }
 
-        .hero-list li {
-            margin-bottom: 8px;
-            color: #dbeafe !important;
-            line-height: 1.5;
+        .hero-side li {
+            color: rgba(255,255,255,0.94) !important;
+            margin-bottom: 10px;
+            line-height: 1.6;
         }
 
-        .stat-card {
-            background: #ffffff;
-            border: 1px solid var(--line);
-            border-radius: 22px;
-            padding: 18px 20px;
-            box-shadow: var(--shadow);
-        }
-
-        .stat-label {
-            color: #64748b;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-
-        .stat-value {
-            color: #0f172a;
-            font-size: 1.9rem;
-            font-weight: 800;
-            margin-bottom: 4px;
-        }
-
-        .stat-note {
-            color: #475569;
-            font-size: 0.92rem;
-        }
-
-        .panel {
-            background: #ffffff;
-            border: 1px solid var(--line);
-            border-radius: 24px;
-            padding: 22px;
-            box-shadow: var(--shadow);
-            margin-bottom: 16px;
-        }
-
-        .panel-title {
-            color: #0f172a !important;
-            font-size: 1.08rem;
-            font-weight: 750;
-            margin-bottom: 12px;
-        }
-
-        .info-box,
-        .success-box,
-        .warning-box {
-            border-radius: 18px;
-            padding: 16px 18px;
-            margin-top: 12px;
-            line-height: 1.65;
-            border: 1px solid transparent;
-        }
-
-        .info-box {
-            background: #eff6ff;
-            border-color: rgba(37, 99, 235, 0.14);
-            color: #1e3a8a !important;
-        }
-
-        .success-box {
-            background: #f0fdf4;
-            border-color: rgba(21, 128, 61, 0.14);
-            color: #166534 !important;
-        }
-
-        .warning-box {
-            background: #fff7ed;
-            border-color: rgba(180, 83, 9, 0.14);
-            color: #9a3412 !important;
-        }
-
-        .mini-chip-wrap {
+        .chip-row {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
-            margin-top: 14px;
+            margin-top: 18px;
         }
 
-        .mini-chip {
-            background: #ffffff;
-            color: #0f172a;
-            border: 1px solid #dbe3ee;
+        .chip {
+            background: rgba(255,255,255,0.12);
+            color: #ffffff !important;
+            border: 1px solid rgba(255,255,255,0.16);
             border-radius: 999px;
-            padding: 8px 12px;
-            font-size: 0.85rem;
-            font-weight: 600;
+            padding: 9px 13px;
+            font-size: 0.84rem;
+            font-weight: 700;
         }
 
-        div[data-testid="metric-container"] {
-            background: #ffffff;
+        .kpi-card {
+            min-height: 168px;
+            background: linear-gradient(180deg, #ffffff 0%, #f7fbf8 100%);
             border: 1px solid var(--line);
-            padding: 14px 16px;
-            border-radius: 18px;
+            border-radius: 24px;
+            padding: 22px 20px 18px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .kpi-label {
+            color: #597366;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            color: #10281e;
+            font-size: 2rem;
+            line-height: 1.08;
+            font-weight: 800;
+            margin-bottom: 10px;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+        }
+
+        .kpi-note {
+            color: #5a7367;
+            font-size: 0.94rem;
+            line-height: 1.55;
+            min-height: 44px;
+        }
+
+        .panel {
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
+            border: 1px solid var(--line);
+            border-radius: 26px;
+            padding: 24px;
+            margin-bottom: 18px;
             box-shadow: var(--shadow);
         }
 
-        div[data-testid="metric-container"] label,
-        div[data-testid="metric-container"] div {
-            color: #0f172a !important;
+        .panel-title {
+            color: #10281e !important;
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            letter-spacing: -0.01em;
         }
 
-        .dataframe, .stDataFrame {
-            border-radius: 18px !important;
+        .soft-box,
+        .success-box,
+        .warning-box,
+        .info-box {
+            border-radius: 18px;
+            padding: 16px 18px;
+            margin-top: 14px;
+            line-height: 1.7;
+            border: 1px solid transparent;
+        }
+
+        .soft-box {
+            background: #f3fbf6;
+            border-color: #d8eadf;
+            color: #123b2b !important;
+        }
+
+        .success-box {
+            background: var(--success-bg);
+            border-color: #d2e6d9;
+            color: #164b35 !important;
+        }
+
+        .info-box {
+            background: var(--info-bg);
+            border-color: #d5e8db;
+            color: #164b35 !important;
+        }
+
+        .warning-box {
+            background: var(--warn-bg);
+            border-color: #edd8ab;
+            color: #8a5a00 !important;
+        }
+
+        .stTabs [data-baseweb="tab-border"] {
+            display: none !important;
+        }
+
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 12px;
+            margin-top: 18px !important;
+            margin-bottom: 20px !important;
+            padding-top: 6px;
+        }
+
+        .stTabs [data-baseweb="tab"] {
+            background: #eef7f0;
+            color: #18422f !important;
+            border-radius: 999px;
+            padding: 12px 20px;
+            border: 1px solid #d7e7dc;
+            font-weight: 700;
+            min-height: 48px;
+        }
+
+        .stTabs [data-baseweb="tab"] * {
+            color: #18422f !important;
+        }
+
+        .stTabs [aria-selected="true"] {
+            background: #1f7a4d !important;
+            color: #ffffff !important;
+            border-color: #1f7a4d !important;
+        }
+
+        .stTabs [aria-selected="true"] * {
+            color: #ffffff !important;
+        }
+
+        .stDataFrame, .dataframe {
+            border-radius: 22px !important;
             overflow: hidden !important;
+            border: 1px solid #d8e6dd !important;
+        }
+
+        .stDataFrame [data-testid="stDataFrameResizable"] {
+            border-radius: 22px !important;
+        }
+
+        div[data-testid="stMetric"] {
+            min-height: 116px;
+        }
+
+        div[data-testid="metric-container"] {
+            background: linear-gradient(180deg, #ffffff 0%, #f7fbf8 100%);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 14px 16px;
+        }
+
+        div[data-testid="metric-container"] * {
+            color: #10281e !important;
+        }
+
+        .stMarkdown p,
+        .stMarkdown li,
+        .stCaption,
+        .stText,
+        p, li, span {
+            color: #10281e;
         }
 
         .stDownloadButton > button,
         .stButton > button {
-            background: linear-gradient(135deg, #0f766e 0%, #0b5d57 100%) !important;
-            color: white !important;
+            background: linear-gradient(135deg, #1b6b43 0%, #28945e 100%) !important;
+            color: #ffffff !important;
             border: none !important;
-            border-radius: 14px !important;
-            padding: 0.7rem 1.2rem !important;
-            font-weight: 700 !important;
-            box-shadow: 0 10px 24px rgba(15,118,110,0.18) !important;
+            border-radius: 16px !important;
+            padding: 0.78rem 1.35rem !important;
+            font-weight: 800 !important;
+            box-shadow: 0 12px 26px rgba(31, 122, 77, 0.18) !important;
         }
 
         .stDownloadButton > button:hover,
         .stButton > button:hover {
-            background: linear-gradient(135deg, #0b5d57 0%, #094b47 100%) !important;
+            background: linear-gradient(135deg, #145235 0%, #1f7a4d 100%) !important;
         }
 
         .footer-note {
-            color: #475569;
-            font-size: 0.92rem;
+            color: #5a7367;
+            font-size: 0.93rem;
             margin-top: 8px;
+            padding-bottom: 6px;
         }
 
-        @media (max-width: 980px) {
+        @media (max-width: 1100px) {
             .hero-grid {
                 grid-template-columns: 1fr;
             }
+            .hero {
+                padding: 30px 24px 28px 24px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .block-container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            .hero {
+                padding: 24px 18px;
+                border-radius: 24px;
+            }
+            .panel, .kpi-card {
+                border-radius: 20px;
+                padding: 18px;
+            }
             .hero h1 {
-                font-size: 2rem;
+                font-size: 1.95rem;
             }
         }
         </style>
@@ -402,9 +497,7 @@ def calculate_costs(compute_hours, storage_gb, transfer_gb):
                 "Key Strength": rates["strength"],
             }
         )
-
-    df = pd.DataFrame(rows).sort_values("Total Monthly Cost ($)").reset_index(drop=True)
-    return df
+    return pd.DataFrame(rows).sort_values("Total Monthly Cost ($)").reset_index(drop=True)
 
 
 def sustainability_analysis(tokens_m, optimized_pct, model_efficiency):
@@ -428,7 +521,7 @@ def get_recommendations(df, sustainability_score):
     if sustainability_score >= 80:
         sustainability_text = (
             "Your AI workload is relatively efficient. Focus on response length control, caching, "
-            "and routing small tasks to lighter models."
+            "and routing smaller tasks to lighter models."
         )
         box_class = "success-box"
     elif sustainability_score >= 60:
@@ -448,32 +541,32 @@ def get_recommendations(df, sustainability_score):
 
 
 def create_cost_chart(df):
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    colors = ["#0f766e", "#2563eb", "#94a3b8"]
-    bars = ax.bar(df["Provider"], df["Total Monthly Cost ($)"], color=colors[: len(df)], width=0.55)
+    fig, ax = plt.subplots(figsize=(8.6, 4.8))
+    colors = ["#1f7a4d", "#2d9b63", "#8ec5a3"]
+    bars = ax.bar(df["Provider"], df["Total Monthly Cost ($)"], color=colors[:len(df)], width=0.56)
 
     for bar in bars:
         height = bar.get_height()
         ax.text(
             bar.get_x() + bar.get_width() / 2,
-            height + 5,
+            height + 4,
             f"${height:.2f}",
             ha="center",
             va="bottom",
             fontsize=10,
             fontweight="bold",
-            color="#0f172a"
+            color="#10281e"
         )
 
-    ax.set_title("Monthly cloud cost comparison", fontsize=14, fontweight="bold", color="#0f172a")
-    ax.set_ylabel("Cost in USD", color="#334155")
-    ax.tick_params(axis="x", colors="#334155")
-    ax.tick_params(axis="y", colors="#334155")
+    ax.set_title("Monthly Cloud Cost Comparison", fontsize=14, fontweight="bold", color="#10281e", pad=12)
+    ax.set_ylabel("Cost in USD", color="#567164", fontsize=11)
+    ax.tick_params(axis="x", colors="#4f6a5e", labelsize=10)
+    ax.tick_params(axis="y", colors="#4f6a5e", labelsize=10)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_color("#cbd5e1")
-    ax.spines["bottom"].set_color("#cbd5e1")
-    ax.grid(axis="y", linestyle="--", alpha=0.25)
+    ax.spines["left"].set_color("#d5e3da")
+    ax.spines["bottom"].set_color("#d5e3da")
+    ax.grid(axis="y", linestyle="--", linewidth=0.8, alpha=0.22)
     fig.patch.set_facecolor("#ffffff")
     ax.set_facecolor("#ffffff")
     plt.tight_layout()
@@ -481,7 +574,7 @@ def create_cost_chart(df):
 
 
 def create_score_chart(df):
-    fig, ax = plt.subplots(figsize=(8, 4.5))
+    fig, ax = plt.subplots(figsize=(8.6, 4.8))
     x = list(range(len(df)))
 
     ax.plot(
@@ -489,8 +582,8 @@ def create_score_chart(df):
         df["Scalability Score"],
         marker="o",
         markersize=8,
-        linewidth=2.8,
-        color="#0f766e",
+        linewidth=3,
+        color="#1f7a4d",
         label="Scalability"
     )
     ax.plot(
@@ -498,22 +591,25 @@ def create_score_chart(df):
         df["Performance Score"],
         marker="o",
         markersize=8,
-        linewidth=2.8,
-        color="#2563eb",
+        linewidth=3,
+        color="#2d9b63",
         label="Performance"
     )
 
+    ax.fill_between(x, df["Scalability Score"], color="#1f7a4d", alpha=0.06)
+    ax.fill_between(x, df["Performance Score"], color="#2d9b63", alpha=0.05)
+
     ax.set_xticks(x, df["Provider"])
     ax.set_ylim(8.4, 9.8)
-    ax.set_title("Scalability and performance profile", fontsize=14, fontweight="bold", color="#0f172a")
-    ax.tick_params(axis="x", colors="#334155")
-    ax.tick_params(axis="y", colors="#334155")
-    ax.grid(True, linestyle="--", alpha=0.25)
+    ax.set_title("Scalability and Performance Profile", fontsize=14, fontweight="bold", color="#10281e", pad=12)
+    ax.tick_params(axis="x", colors="#4f6a5e", labelsize=10)
+    ax.tick_params(axis="y", colors="#4f6a5e", labelsize=10)
+    ax.grid(True, linestyle="--", linewidth=0.8, alpha=0.20)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_color("#cbd5e1")
-    ax.spines["bottom"].set_color("#cbd5e1")
-    ax.legend(frameon=False)
+    ax.spines["left"].set_color("#d5e3da")
+    ax.spines["bottom"].set_color("#d5e3da")
+    ax.legend(frameon=False, loc="upper left")
     fig.patch.set_facecolor("#ffffff")
     ax.set_facecolor("#ffffff")
     plt.tight_layout()
@@ -567,18 +663,17 @@ def build_pdf(
     pdf.set_margins(12, 12, 12)
     pdf.set_font("Helvetica", "", 11)
 
-    pdf.set_fill_color(15, 118, 110)
+    pdf.set_fill_color(31, 122, 77)
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 18)
     pdf.cell(0, 12, "CloudCost GreenOps Report", ln=True, fill=True)
 
     pdf.ln(4)
-    pdf.set_text_color(30, 41, 59)
+    pdf.set_text_color(16, 40, 30)
     pdf.set_font("Helvetica", "", 11)
     safe_multicell(pdf, f"Generated on: {datetime.now().strftime('%d %b %Y, %H:%M')}")
 
     pdf.set_font("Helvetica", "B", 13)
-    pdf.set_text_color(15, 23, 42)
     pdf.cell(0, 9, "1. Workload Summary", ln=True)
 
     pdf.set_font("Helvetica", "", 11)
@@ -643,14 +738,13 @@ def build_pdf(
 
     pdf.ln(2)
     pdf.set_font("Helvetica", "I", 10)
-    pdf.set_text_color(71, 85, 105)
+    pdf.set_text_color(86, 113, 100)
     safe_multicell(
         pdf,
         "This report is generated for academic project demonstration and uses sample cost assumptions for comparative analysis."
     )
 
-    pdf_bytes = bytes(pdf.output(dest="S"))
-    return pdf_bytes
+    return bytes(pdf.output(dest="S"))
 
 
 inject_professional_css()
@@ -667,16 +761,16 @@ st.markdown(
                     evaluating platform scalability and performance, and estimating AI token-related
                     energy efficiency for sustainable computing projects.
                 </p>
-                <div class="mini-chip-wrap">
-                    <div class="mini-chip">Compute, storage, transfer analysis</div>
-                    <div class="mini-chip">AWS vs Azure vs GCP</div>
-                    <div class="mini-chip">Sustainable token strategy</div>
-                    <div class="mini-chip">PDF export for submission</div>
+                <div class="chip-row">
+                    <div class="chip">Compute, storage, transfer analysis</div>
+                    <div class="chip">AWS vs Azure vs GCP</div>
+                    <div class="chip">Sustainable token strategy</div>
+                    <div class="chip">PDF export for submission</div>
                 </div>
             </div>
             <div class="hero-side">
-                <h3 style="margin-top:0; margin-bottom:10px;">What this dashboard delivers</h3>
-                <ul class="hero-list">
+                <h3>What this dashboard delivers</h3>
+                <ul>
                     <li>Live monthly cost calculation for realistic application workloads</li>
                     <li>Cloud provider comparison across pricing, scalability, and performance</li>
                     <li>Green AI analysis based on token volume and optimization behavior</li>
@@ -723,10 +817,12 @@ c1, c2, c3, c4 = st.columns(4)
 with c1:
     st.markdown(
         f"""
-        <div class="stat-card">
-            <div class="stat-label">Lowest Monthly Cost</div>
-            <div class="stat-value">${cost_df.iloc[0]["Total Monthly Cost ($)"]}</div>
-            <div class="stat-note">{cheapest} is the most economical option for this workload.</div>
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Lowest Monthly Cost</div>
+                <div class="kpi-value">${cost_df.iloc[0]["Total Monthly Cost ($)"]}</div>
+            </div>
+            <div class="kpi-note">{cheapest} is the most economical option for this workload.</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -735,10 +831,12 @@ with c1:
 with c2:
     st.markdown(
         f"""
-        <div class="stat-card">
-            <div class="stat-label">Best Scalability</div>
-            <div class="stat-value">{scalable}</div>
-            <div class="stat-note">Highest scalability score: {cost_df["Scalability Score"].max()}</div>
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Best Scalability</div>
+                <div class="kpi-value">{scalable}</div>
+            </div>
+            <div class="kpi-note">Highest scalability score: {cost_df["Scalability Score"].max()}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -747,10 +845,12 @@ with c2:
 with c3:
     st.markdown(
         f"""
-        <div class="stat-card">
-            <div class="stat-label">Potential Energy Saved</div>
-            <div class="stat-value">{saved_kwh} kWh</div>
-            <div class="stat-note">Estimated monthly savings with optimization settings.</div>
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Potential Energy Saved</div>
+                <div class="kpi-value">{saved_kwh} kWh</div>
+            </div>
+            <div class="kpi-note">Estimated monthly savings with optimization settings.</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -759,10 +859,12 @@ with c3:
 with c4:
     st.markdown(
         f"""
-        <div class="stat-card">
-            <div class="stat-label">Sustainability Score</div>
-            <div class="stat-value">{sustainability_score}/100</div>
-            <div class="stat-note">Higher score indicates more energy-aware AI usage.</div>
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Sustainability Score</div>
+                <div class="kpi-value">{sustainability_score}/100</div>
+            </div>
+            <div class="kpi-note">Higher score indicates more energy-aware AI usage.</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -773,23 +875,26 @@ tab1, tab2, tab3, tab4 = st.tabs(
 )
 
 with tab1:
-    left, right = st.columns([1.2, 0.8])
+    left, right = st.columns([1.18, 0.82])
 
     with left:
         st.markdown('<div class="panel">', unsafe_allow_html=True)
         st.markdown('<div class="panel-title">Monthly cost breakdown by provider</div>', unsafe_allow_html=True)
+
+        cost_table = cost_df[
+            ["Provider", "Compute Cost ($)", "Storage Cost ($)", "Data Transfer Cost ($)", "Total Monthly Cost ($)"]
+        ].copy()
+
         st.dataframe(
-            cost_df[
-                [
-                    "Provider",
-                    "Compute Cost ($)",
-                    "Storage Cost ($)",
-                    "Data Transfer Cost ($)",
-                    "Total Monthly Cost ($)",
-                ]
-            ],
+            cost_table.style.format({
+                "Compute Cost ($)": "${:.2f}",
+                "Storage Cost ($)": "${:.2f}",
+                "Data Transfer Cost ($)": "${:.2f}",
+                "Total Monthly Cost ($)": "${:.2f}",
+            }),
             use_container_width=True,
             hide_index=True,
+            height=230
         )
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -821,19 +926,21 @@ with tab2:
     with left:
         st.markdown('<div class="panel">', unsafe_allow_html=True)
         st.markdown('<div class="panel-title">Provider scorecard</div>', unsafe_allow_html=True)
+
+        provider_table = cost_df[
+            ["Provider", "Total Monthly Cost ($)", "Scalability Score", "Performance Score", "Uptime (%)", "Key Strength"]
+        ].copy()
+
         st.dataframe(
-            cost_df[
-                [
-                    "Provider",
-                    "Total Monthly Cost ($)",
-                    "Scalability Score",
-                    "Performance Score",
-                    "Uptime (%)",
-                    "Key Strength",
-                ]
-            ],
+            provider_table.style.format({
+                "Total Monthly Cost ($)": "${:.2f}",
+                "Scalability Score": "{:.1f}",
+                "Performance Score": "{:.1f}",
+                "Uptime (%)": "{:.2f}",
+            }),
             use_container_width=True,
             hide_index=True,
+            height=230
         )
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -844,12 +951,12 @@ with tab2:
             SOFTWARE_TOOLS,
             columns=["Software", "Pricing", "Core Strength", "Scalability", "Performance"]
         )
-        st.dataframe(tools_df, use_container_width=True, hide_index=True)
+        st.dataframe(tools_df, use_container_width=True, hide_index=True, height=230)
         st.markdown(
             """
-            <div class="info-box">
-                These tools are useful reference examples for the project section on cloud cost software comparison.
-                They strengthen the academic explanation of pricing visibility, governance, and optimization capability.
+            <div class="soft-box">
+                These tools are useful reference examples for the cloud cost software comparison section of your project.
+                They support the discussion around visibility, governance, optimization, and operational scalability.
             </div>
             """,
             unsafe_allow_html=True,
@@ -862,7 +969,7 @@ with tab2:
     st.markdown("</div>", unsafe_allow_html=True)
 
 with tab3:
-    left, right = st.columns([0.9, 1.1])
+    left, right = st.columns([0.92, 1.08])
 
     with left:
         st.markdown('<div class="panel">', unsafe_allow_html=True)
@@ -899,7 +1006,7 @@ with tab4:
     st.markdown('<div class="panel-title">Export PDF report</div>', unsafe_allow_html=True)
     st.write(
         "Generate a polished PDF containing workload inputs, cloud cost comparison, "
-        "sustainability analysis, and final recommendations for project submission or viva presentation."
+        "sustainability analysis, and final recommendations for project submission or presentation."
     )
 
     pdf_bytes = build_pdf(
@@ -928,8 +1035,8 @@ with tab4:
     st.markdown(
         """
         <div class="success-box">
-            The exported report is optimized for direct academic use and summarizes cost, cloud comparison,
-            sustainable AI analysis, and final recommendations in a clean structure.
+            The exported report summarizes cost estimation, cloud comparison, sustainable AI analysis,
+            and final recommendations in a clean submission-ready structure.
         </div>
         """,
         unsafe_allow_html=True,
